@@ -439,6 +439,17 @@ services:
         - IPV4_NETWORK=${IPV4_NETWORK:-172.22.1}
         - NGINX_USE_PROXY_PROTOCOL=${NGINX_USE_PROXY_PROTOCOL:-n}
         - TRUSTED_PROXIES=${TRUSTED_PROXIES:-}
+      labels:
+        traefik.enable: "true"
+        traefik.http.routers.mailcow.rule: "Host(`${MAILCOW_HOSTNAME}`)"
+        traefik.http.routers.mailcow.entrypoints: "websecure"
+        traefik.http.routers.mailcow.tls: "true"
+        traefik.http.routers.mailcow.tls.certresolver: "letsencrypt"
+        traefik.http.services.mailcow.loadbalancer.server.port: "80"
+        traefik.http.routers.mailcow-http.rule: "Host(`${MAILCOW_HOSTNAME}`)"
+        traefik.http.routers.mailcow-http.entrypoints: "web"
+        traefik.http.routers.mailcow-http.middlewares: "redirect-to-https"
+        traefik.http.middlewares.redirect-to-https.redirectscheme.scheme: "https"
       volumes:
         - ./data/web:/web:ro,z
         - ./data/conf/rspamd/dynmaps:/dynmaps:ro,z
